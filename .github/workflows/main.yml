@@ -68,7 +68,7 @@ jobs:
 
       - name: Publicar APK assinado
         if: ${{ env.APK_KEYSTORE_BASE64 != '' && env.APK_KEYSTORE_PASSWORD != '' && env.APK_KEY_ALIAS != '' && env.APK_KEY_PASSWORD != '' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: AutonoMe-APK-assinado
           path: build/AutonoMe.apk
@@ -76,7 +76,7 @@ jobs:
 
       - name: Publicar APK sem assinatura
         if: ${{ env.APK_KEYSTORE_BASE64 == '' || env.APK_KEYSTORE_PASSWORD == '' || env.APK_KEY_ALIAS == '' || env.APK_KEY_PASSWORD == '' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: AutonoMe-APK-aguardando-assinatura
           path: build/AutonoMe-unsigned-install-not-ready.apk
