@@ -22,16 +22,16 @@ jobs:
       APK_KEY_PASSWORD: ${{ secrets.AUTONOME_KEY_PASSWORD }}
     steps:
       - name: Baixar o código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Preparar Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Preparar Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4.0.4
 
       - name: Regenerar a interface incluída no app
         run: python fonte/ferramentas/montar_interface.py
