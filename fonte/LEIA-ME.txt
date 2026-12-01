@@ -1,0 +1,16 @@
+AutonoMe 2.1.0 - código-fonte legível
+
+web/         app.js (telas e lógica), server.js (ponte: servidor compartilhado OU servidor/banco locais), style.css, logo.png
+servidor/    app.py (servidor compartilhado Flask + SQLite), LEIA-ME.txt (como colocar no ar), teste_api.py, wsgi_pythonanywhere.py
+android/     projeto do APK em formato Apktool: AndroidManifest.xml, smali (MainActivity e clientes do WebView), res, assets (index.html final)
+ferramentas/ build_web.py, prep_proj.py (montam o APK), teste_modo_local.js e teste_dois_celulares.js (testes automáticos Playwright)
+assinatura/  autonome.jks - chave que assina o APK. GUARDE este arquivo: sem ele não dá para atualizar o app já instalado.
+             Senha do keystore e da chave: autonome123   |   alias: autonome
+
+Para reconstruir o APK (precisa de Java, Node, Python, Apktool e uber-apk-signer):
+  1) python build_web.py                      -> gera dist/index.html
+  2) copie dist/index.html para android/assets/index.html
+  3) java -jar apktool.jar b android -o AutonoMe-sem-assinatura.apk
+  4) java -jar uber-apk-signer.jar --apks AutonoMe-sem-assinatura.apk --ks assinatura/autonome.jks \
+       --ksAlias autonome --ksPass autonome123 --ksKeyPass autonome123 --allowResign
+Os caminhos nos scripts de ferramentas/ são os do meu ambiente: ajuste-os para a sua pasta.

@@ -1,0 +1,48 @@
+AutonoMe - servidor compartilhado (versão 2.2.0)
+
+Este servidor guarda os usuários, serviços, pedidos e conversas de TODOS os celulares que usam o app.
+Sem ele, cada celular fica isolado (modo local) e os amigos não se enxergam.
+O site abre pela raiz e usa a mesma API e o mesmo arquivo SQLite. Ao contratar, o cliente pode escolher até 20 turnos no mesmo pedido; cada horário vira um pedido individual. O telefone informado é compartilhado com o profissional daquele pedido.
+Profissionais definem dias da semana e faixas de horário em "Meus serviços"; o app gera os horários de atendimento conforme o intervalo escolhido.
+
+=== OPÇÃO A: hospedagem gratuita na internet (PythonAnywhere) ===
+1. Crie uma conta gratuita ("Beginner") em https://www.pythonanywhere.com
+2. Aba "Files": envie o ZIP atualizado do servidor (botão "Upload a file"). Ele inclui o app web e a logo.
+3. Aba "Consoles" > "Bash": rode
+       mkdir -p /home/SEU_USUARIO/autonome_servidor
+       unzip -o /home/SEU_USUARIO/AutonoMe-servidor-pythonanywhere.zip -d /home/SEU_USUARIO/autonome_servidor
+   O ZIP não inclui env.json nem autonome.db. Assim, atualizar o código não apaga suas credenciais de e-mail nem os dados.
+   Se env.json já existe nessa pasta, não precisa recriá-lo. Na primeira configuração, crie env.json nessa pasta pela aba Files,
+   usando env.example.json como modelo e preenchendo as credenciais SMTP diretamente no PythonAnywhere. Não envie esse arquivo
+   por e-mail, chat ou junto do ZIP.
+4. Aba "Web" > "Add a new web app" > Next > "Manual configuration" > escolha a versão do Python (a mais nova) > Next.
+5. Na página do web app:
+       Source code:        /home/SEU_USUARIO/autonome_servidor
+       Working directory:  /home/SEU_USUARIO/autonome_servidor
+   Clique no link "WSGI configuration file", apague tudo e cole o conteúdo de wsgi_pythonanywhere.py
+   (trocando SEU_USUARIO pelo seu usuário). Salve (Save).
+6. Clique no botão verde "Reload". A página https://SEU_USUARIO.pythonanywhere.com abre a interface; /api/health verifica a API.
+8. O SQLite autonome.db é criado na pasta autonome_servidor ao carregar o app. Faça cópia desse arquivo antes de substituir ou atualizar os dados.
+9. A interface web hospedada usa automaticamente o mesmo domínio e a mesma API. Abra https://SEU_USUARIO.pythonanywhere.com e cada pessoa cria sua conta.
+Observações: o plano gratuito pede que você clique em "Run until ..." na aba Web uma vez por mês, e tem uma cota diária de
+processamento (suficiente para uma turma pequena). O banco fica no arquivo autonome.db dentro da pasta (faça cópia dele de vez em quando).
+Se aparecer erro dizendo que falta o Flask, rode no console Bash:  pip install --user flask
+
+=== OPÇÃO B: no seu computador (ótima para apresentar na escola) ===
+1. Instale o Python 3 (python.org). No Windows, dê dois cliques em iniciar-no-windows.bat.
+   Em outros sistemas:   pip install flask   e depois   python app.py --host 0.0.0.0
+2. Descubra o IP do computador (Windows: ipconfig, procure "IPv4").
+3. Celulares e computador na MESMA rede Wi-Fi (ou o computador conectado ao hotspot de um celular).
+4. Abra http://127.0.0.1:8000 neste computador. Para celular na mesma rede, abra http://IP-DO-COMPUTADOR:8000 no navegador.
+   A versão distribuída do app usa o servidor compartilhado publicado; o servidor local destina-se a desenvolvimento/apresentação.
+   Se o Windows perguntar sobre o firewall, permita o acesso à rede privada.
+O servidor só funciona enquanto o computador estiver ligado e o programa aberto.
+
+=== Outras informações ===
+- Código de verificação: o servidor hospedado só confirma a solicitação quando consegue enviar o e-mail. Se o SMTP estiver
+  ausente ou falhar, o servidor mostra um erro de configuração e não revela o código na tela. Configure AUTONOME_SMTP_HOST,
+  AUTONOME_SMTP_PORT, AUTONOME_SMTP_USER, AUTONOME_SMTP_PASSWORD e AUTONOME_SMTP_FROM em env.json.
+- Recuperação de senha e reativação: na tela de login, use "Esqueceu a senha?" para receber um código e definir outra senha.
+  Uma conta desativada é reativada ao tentar entrar com a senha correta e confirmar o código enviado ao e-mail cadastrado.
+- Teste automático das regras: python teste_api.py   (precisa de: pip install flask pillow)
+- Não use serviços gratuitos que apagam o disco ao reiniciar (como o plano grátis do Render): os cadastros se perderiam.

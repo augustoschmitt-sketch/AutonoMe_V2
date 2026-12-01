@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <public type="mipmap" name="ic_launcher" id="0x7f010000" />
+    <public type="mipmap" name="ic_launcher_round" id="0x7f010001" />
+    <public type="style" name="AppTheme" id="0x7f020000" />
+</resources>

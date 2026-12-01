@@ -1,0 +1,16 @@
+version: 3.0.3
+apkFileName: AutonoMe.apk
+usesFramework:
+  ids:
+  - 1
+sdkInfo:
+  minSdkVersion: 23
+  targetSdkVersion: 34
+versionInfo:
+  versionCode: 9
+  versionName: 2.3.0
+resourcesInfo:
+  packageId: 127
+doNotCompress:
+- arsc
+- png
