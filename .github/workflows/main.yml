@@ -1,0 +1,83 @@
+name: Build AutonoMe APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "fonte/android/**"
+      - "fonte/web/**"
+      - "fonte/ferramentas/montar_interface.py"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      APK_KEYSTORE_BASE64: ${{ secrets.AUTONOME_KEYSTORE_BASE64 }}
+      APK_KEYSTORE_PASSWORD: ${{ secrets.AUTONOME_KEYSTORE_PASSWORD }}
+      APK_KEY_ALIAS: ${{ secrets.AUTONOME_KEY_ALIAS }}
+      APK_KEY_PASSWORD: ${{ secrets.AUTONOME_KEY_PASSWORD }}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Regenerar a interface incluída no app
+        run: python fonte/ferramentas/montar_interface.py
+
+      - name: Instalar ferramentas Android
+        run: sdkmanager "build-tools;35.0.0"
+
+      - name: Reconstruir APK com Apktool
+        run: |
+          mkdir -p build
+          curl --fail --location --silent --show-error \
+            https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar \
+            --output build/apktool.jar
+          java -jar build/apktool.jar b fonte/android -o build/AutonoMe-unsigned.apk
+
+      - name: Alinhar o APK
+        run: "$ANDROID_HOME/build-tools/35.0.0/zipalign -f -p 4 build/AutonoMe-unsigned.apk build/AutonoMe-aligned.apk"
+
+      - name: Assinar o APK de lançamento
+        if: ${{ env.APK_KEYSTORE_BASE64 != '' && env.APK_KEYSTORE_PASSWORD != '' && env.APK_KEY_ALIAS != '' && env.APK_KEY_PASSWORD != '' }}
+        run: |
+          echo "$APK_KEYSTORE_BASE64" | base64 --decode > build/autonome.jks
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+            --ks build/autonome.jks \
+            --ks-key-alias "$APK_KEY_ALIAS" \
+            --ks-pass env:APK_KEYSTORE_PASSWORD \
+            --key-pass env:APK_KEY_PASSWORD \
+            --out build/AutonoMe.apk build/AutonoMe-aligned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify build/AutonoMe.apk
+
+      - name: Separar APK de teste quando a chave ainda não foi configurada
+        if: ${{ env.APK_KEYSTORE_BASE64 == '' || env.APK_KEYSTORE_PASSWORD == '' || env.APK_KEY_ALIAS == '' || env.APK_KEY_PASSWORD == '' }}
+        run: cp build/AutonoMe-aligned.apk build/AutonoMe-unsigned-install-not-ready.apk
+
+      - name: Publicar APK assinado
+        if: ${{ env.APK_KEYSTORE_BASE64 != '' && env.APK_KEYSTORE_PASSWORD != '' && env.APK_KEY_ALIAS != '' && env.APK_KEY_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutonoMe-APK-assinado
+          path: build/AutonoMe.apk
+          if-no-files-found: error
+
+      - name: Publicar APK sem assinatura
+        if: ${{ env.APK_KEYSTORE_BASE64 == '' || env.APK_KEYSTORE_PASSWORD == '' || env.APK_KEY_ALIAS == '' || env.APK_KEY_PASSWORD == '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutonoMe-APK-aguardando-assinatura
+          path: build/AutonoMe-unsigned-install-not-ready.apk
+          if-no-files-found: error
